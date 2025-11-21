@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Painting Widget Redesign</title>
+    <style>
+      :root {
+        font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #212429;
+        background-color: #f5f7fb;
+        line-height: 1.4;
+        --surface: #ffffff;
+        --border: #dfe3ea;
+        --primary: #5d5fef;
+        --primary-muted: rgba(93, 95, 239, 0.08);
+        --danger: #f25757;
+        --text-muted: #6f7787;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+      }
+
+      .widget {
+        width: min(900px, 100%);
+        border-radius: 16px;
+        background-color: var(--surface);
+        box-shadow: 0 20px 60px rgba(29, 33, 61, 0.12);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .widget__header {
+        padding: 24px 32px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .widget__title {
+        font-size: 22px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .widget__body {
+        padding: 0 32px 32px;
+      }
+
+      .table {
+        display: grid;
+        grid-template-columns: 64px 1fr 200px 200px;
+        row-gap: 12px;
+      }
+
+      .table__head,
+      .table__row {
+        display: contents;
+      }
+
+      .table__cell {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .table__head .table__cell {
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #ccd3e2;
+        padding-bottom: 10px;
+      }
+
+      .badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #f0f2f8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+      }
+
+      .record {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .record__name {
+        font-weight: 600;
+      }
+
+      .record__meta {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .input-field {
+        position: relative;
+      }
+
+      .input-field input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 15px;
+        text-align: right;
+        background-color: #fafbff;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .input-field input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-muted);
+        background-color: #fff;
+      }
+
+      .input-field input[aria-invalid="true"] {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 3px rgba(242, 87, 87, 0.15);
+      }
+
+      .input-field__suffix {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .totals {
+        margin: 28px 0 24px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .totals__card {
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 18px 22px;
+        background-color: #f8f9ff;
+      }
+
+      .totals__card--accent {
+        background-color: rgba(93, 95, 239, 0.08);
+        border-color: rgba(93, 95, 239, 0.3);
+      }
+
+      .totals__label {
+        font-size: 13px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .totals__value {
+        margin-top: 6px;
+        font-size: 26px;
+        font-weight: 700;
+      }
+
+      .widget__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        padding: 12px 28px;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.2s;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn--secondary {
+        background-color: #eef1f8;
+        color: #2e3445;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(93, 95, 239, 0.25);
+      }
+
+      @media (max-width: 768px) {
+        .widget {
+          border-radius: 0;
+          height: 100vh;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .widget__body {
+          flex: 1;
+          overflow-y: auto;
+        }
+
+        .table {
+          grid-template-columns: 40px 1fr;
+        }
+
+        .table__cell:nth-child(3),
+        .table__cell:nth-child(4) {
+          grid-column: 2 / -1;
+        }
+
+        .input-field input {
+          text-align: left;
+        }
+
+        .totals {
+          grid-template-columns: 1fr;
+        }
+
+        .widget__actions {
+          position: sticky;
+          bottom: 0;
+          background: var(--surface);
+          padding-top: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="widget" aria-label="Painting cost breakdown">
+      <header class="widget__header">
+        <h1 class="widget__title">Painting</h1>
+      </header>
+
+      <div class="widget__body">
+        <div class="table" role="table">
+          <div class="table__head" role="rowgroup">
+            <div class="table__cell" role="columnheader">#</div>
+            <div class="table__cell" role="columnheader">Record</div>
+            <div class="table__cell" role="columnheader">Vendor Offer (USD)</div>
+            <div class="table__cell" role="columnheader">Net Cost (USD)</div>
+          </div>
+
+          <div class="table__row" role="row">
+            <div class="table__cell" role="cell">
+              <span class="badge">1</span>
+            </div>
+            <div class="table__cell record" role="cell">
+              <span class="record__name">Name</span>
+              <span class="record__meta">Surface prep + primer</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="10.00" min="0" step="0.01" inputmode="decimal" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="0.00" min="0" step="0.01" inputmode="decimal" aria-invalid="true" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+          </div>
+
+          <div class="table__row" role="row">
+            <div class="table__cell" role="cell">
+              <span class="badge">2</span>
+            </div>
+            <div class="table__cell record" role="cell">
+              <span class="record__name">Vehicle Body</span>
+              <span class="record__meta">Color coat</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="10.00" min="0" step="0.01" inputmode="decimal" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="0.00" min="0" step="0.01" inputmode="decimal" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+          </div>
+
+          <div class="table__row" role="row">
+            <div class="table__cell" role="cell">
+              <span class="badge">3</span>
+            </div>
+            <div class="table__cell record" role="cell">
+              <span class="record__name">Panel 2</span>
+              <span class="record__meta">Clear coat & finish</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="10.00" min="0" step="0.01" inputmode="decimal" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+            <div class="table__cell input-field" role="cell">
+              <input type="number" value="0.00" min="0" step="0.01" inputmode="decimal" />
+              <span class="input-field__suffix">USD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="totals" aria-live="polite">
+          <div class="totals__card">
+            <div class="totals__label">Total Net Cost</div>
+            <div class="totals__value">0.00 USD</div>
+          </div>
+          <div class="totals__card totals__card--accent">
+            <div class="totals__label">Total Cost & Bills</div>
+            <div class="totals__value">100.00 USD</div>
+          </div>
+        </div>
+
+        <div class="widget__actions">
+          <button class="btn btn--secondary" type="button">Close</button>
+          <button class="btn btn--primary" type="button">Apply</button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
